@@ -1,13 +1,12 @@
 package com.flowmesh.exception;
 
+import com.flowmesh.dto.ApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
-import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -15,20 +14,20 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(WorkFlowNotFoundException.class)
-    public ResponseEntity<Map<String, Object> >handleWorkFlowNotFound(WorkFlowNotFoundException ex){
-         Map<String, Object> errorResponse = Map.of(
-                "timestamp", LocalDateTime.now(),
-                "status", HttpStatus.NOT_FOUND.value(),
-                "error", "Not Found",
-                "message", ex.getMessage()
+    public ResponseEntity<ApiResponse<Void>>handleWorkFlowNotFound(WorkFlowNotFoundException ex){
+        ApiResponse<Void> response = new ApiResponse<>(
+                false,
+                ex.getMessage(),
+                null
         );
+
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
-                .body(errorResponse);
+                .body(response);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidationException(
+    public ResponseEntity<ApiResponse<Map<String, String>>> handleValidationException(
             MethodArgumentNotValidException ex) {
 
         Map<String, String> validationErrors = new HashMap<>();
@@ -39,29 +38,32 @@ public class GlobalExceptionHandler {
                         error.getDefaultMessage()
                 )
         );
-        Map<String, Object> errorResponse = Map.of(
-                "timestamp", LocalDateTime.now(),
-                "status", HttpStatus.BAD_REQUEST.value(),
-                "error", "Bad Request",
-                "messages", validationErrors
-        );
+
+        ApiResponse<Map<String, String>> response =
+                new ApiResponse<>(
+                        false,
+                        "Validation failed",
+                        validationErrors
+                );
+
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(errorResponse);
+                .body(response);
     }
+
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<Map<String, Object>> handleInvalidRequest(
+    public ResponseEntity<ApiResponse<Void>> handleInvalidRequest(
             HttpMessageNotReadableException ex) {
 
-        Map<String, Object> errorResponse = Map.of(
-                "timestamp", LocalDateTime.now(),
-                "status", HttpStatus.BAD_REQUEST.value(),
-                "error", "Bad Request",
-                "message", "Invalid request body or enum value."
+        ApiResponse<Void> response = new ApiResponse<>(
+                false,
+                "Invalid request body or enum value.",
+                null
         );
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(errorResponse);
+                .body(response);
     }
 }
