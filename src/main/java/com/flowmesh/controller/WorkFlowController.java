@@ -1,8 +1,10 @@
 package com.flowmesh.controller;
 
 import com.flowmesh.dto.WorkFlowRequestDTO;
+import com.flowmesh.dto.WorkFlowResponseDTO;
 import com.flowmesh.entity.WorkFlow;
 import com.flowmesh.service.WorkFlowService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +25,7 @@ public class WorkFlowController {
 
     //Get all
     @GetMapping("/all")
-    public List<WorkFlow> getAllWorkFlow()
+    public List<WorkFlowResponseDTO> getAllWorkFlow()
     {
 
         return workFlowService.getAllWorkFlow();
@@ -31,8 +33,8 @@ public class WorkFlowController {
 
     //Post
     @PostMapping
-    public ResponseEntity<WorkFlow> createWorkFLow(@RequestBody WorkFlowRequestDTO dto){
-        WorkFlow createdWorkFlow = workFlowService.createWorkFlow(dto);
+    public ResponseEntity<WorkFlowResponseDTO> createWorkFLow(@Valid @RequestBody WorkFlowRequestDTO dto){
+        WorkFlowResponseDTO createdWorkFlow = workFlowService.createWorkFlow(dto);
 
          return ResponseEntity
                  .status(HttpStatus.CREATED)
@@ -42,15 +44,15 @@ public class WorkFlowController {
 
     //Get by id
     @GetMapping("/{id}")
-    public WorkFlow getWorkFlowById(@PathVariable String id){
+    public WorkFlowResponseDTO getWorkFlowById(@PathVariable String id){
         return workFlowService.getWorkFlowById(id);
     }
 
     //Update by id
     @PutMapping("/{id}")
-    public WorkFlow updateWorkFlow(@PathVariable String id, @RequestBody WorkFlow updatedWorkFlow)
+    public WorkFlowResponseDTO updateWorkFlow(@PathVariable String id,@Valid @RequestBody WorkFlowRequestDTO dto)
     {
-        return workFlowService.updateWorkFlow(id, updatedWorkFlow);
+        return workFlowService.updateWorkFlow(id, dto);
     }
 
     //Delete

@@ -1,6 +1,7 @@
 package com.flowmesh.service;
 
 import com.flowmesh.dto.WorkFlowRequestDTO;
+import com.flowmesh.dto.WorkFlowResponseDTO;
 import com.flowmesh.entity.WorkFlow;
 import com.flowmesh.enums.WorkFlowStatus;
 import com.flowmesh.repository.WorkFlowRepository;
@@ -21,8 +22,23 @@ public class WorkFlowService {
         this.workFlowRepository = workFlowRepository;
     }
 
+
+    private WorkFlowResponseDTO convertToDTO(WorkFlow workFlow){
+
+        WorkFlowResponseDTO dto = new WorkFlowResponseDTO();
+
+        dto.setId(workFlow.getId());
+        dto.setName(workFlow.getName());
+        dto.setDescription(workFlow.getDescription());
+        dto.setStatus(workFlow.getStatus());
+        dto.setCreatedAt(workFlow.getCreatedAt());
+        dto.setUpdatedAt(workFlow.getUpdatedAt());
+
+        return dto;
+    }
+
     //save method
-    public WorkFlow createWorkFlow(WorkFlowRequestDTO dto){
+    public WorkFlowResponseDTO createWorkFlow(WorkFlowRequestDTO dto){
         WorkFlow workFlow = new WorkFlow();
 
         workFlow.setName(dto.getName());
@@ -31,13 +47,20 @@ public class WorkFlowService {
                 ? dto.getStatus()
                 : WorkFlowStatus.DRAFT);
 
-        return workFlowRepository.save(workFlow);
+       WorkFlow savedeWorkFLow = workFlowRepository.save(workFlow);
+
+        return convertToDTO(savedeWorkFLow);
 
     }
 
     //find all method
-    public List<WorkFlow> getAllWorkFlow(){
-        return workFlowRepository.findAll();
+    public List<WorkFlowResponseDTO> getAllWorkFlow(){
+
+        List<WorkFlow> workflows = workFlowRepository.findAll();
+
+        return workflows.stream()
+                .map(this::convertToDTO)
+                .toList();
     }
 
     //find by id method
@@ -49,22 +72,27 @@ public class WorkFlowService {
 
 
     //New Approach
-    public WorkFlow getWorkFlowById(String id) {
-        return workFlowRepository.findById(id)
+    public WorkFlowResponseDTO getWorkFlowById(String id) {
+
+        WorkFlow workflow = workFlowRepository.findById(id)
                 .orElseThrow(() -> new WorkFlowNotFoundException("WorkFlow Not Found With Id : " + id));
+
+        return convertToDTO(workflow);
     }
 
     // update method
-    public WorkFlow updateWorkFlow(String id, WorkFlow updatedWorkFlow){
+    public WorkFlowResponseDTO updateWorkFlow(String id, WorkFlowRequestDTO dto){
 
         WorkFlow existingWorkFlow = workFlowRepository.findById(id)
                 .orElseThrow(()-> new WorkFlowNotFoundException("WorkFlow Not Found With Id : " + id));
 
-        existingWorkFlow.setName(updatedWorkFlow.getName());
-        existingWorkFlow.setDescription(updatedWorkFlow.getDescription());
-        existingWorkFlow.setStatus(updatedWorkFlow.getStatus());
+        existingWorkFlow.setName(dto.getName());
+        existingWorkFlow.setDescription(dto.getDescription());
+        existingWorkFlow.setStatus(dto.getStatus());
 
-        return workFlowRepository.save(existingWorkFlow);
+        WorkFlow updatedWorkFlow = workFlowRepository.save(existingWorkFlow);
+
+        return convertToDTO(updatedWorkFlow);
 
 
     }
