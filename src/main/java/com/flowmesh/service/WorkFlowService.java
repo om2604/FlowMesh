@@ -2,6 +2,7 @@ package com.flowmesh.service;
 
 import com.flowmesh.dto.WorkFlowRequestDTO;
 import com.flowmesh.entity.WorkFlow;
+import com.flowmesh.enums.WorkFlowStatus;
 import com.flowmesh.repository.WorkFlowRepository;
 import com.flowmesh.exception.WorkFlowNotFoundException;
 import org.springframework.stereotype.Service;
@@ -22,8 +23,16 @@ public class WorkFlowService {
 
     //save method
     public WorkFlow createWorkFlow(WorkFlowRequestDTO dto){
-        return
-                workFlowRepository.save(workFLow);
+        WorkFlow workFlow = new WorkFlow();
+
+        workFlow.setName(dto.getName());
+        workFlow.setDescription(dto.getDescription());
+        workFlow.setStatus(dto.getStatus() != null
+                ? dto.getStatus()
+                : WorkFlowStatus.DRAFT);
+
+        return workFlowRepository.save(workFlow);
+
     }
 
     //find all method

@@ -1,5 +1,6 @@
 package com.flowmesh.controller;
 
+import com.flowmesh.dto.WorkFlowRequestDTO;
 import com.flowmesh.entity.WorkFlow;
 import com.flowmesh.service.WorkFlowService;
 import org.springframework.http.HttpStatus;
@@ -30,8 +31,8 @@ public class WorkFlowController {
 
     //Post
     @PostMapping
-    public ResponseEntity<WorkFlow> createWorkFLow(@RequestBody WorkFlow workFlow){
-        WorkFlow createdWorkFlow = workFlowService.createWorkFlow(workFlow);
+    public ResponseEntity<WorkFlow> createWorkFLow(@RequestBody WorkFlowRequestDTO dto){
+        WorkFlow createdWorkFlow = workFlowService.createWorkFlow(dto);
 
          return ResponseEntity
                  .status(HttpStatus.CREATED)
